@@ -8,3 +8,4 @@ target/
 qemu-*/
 .vscode/
 !bootloader/opensbi.bin
+os/src/link_app.S
