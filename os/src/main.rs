@@ -10,8 +10,10 @@ mod sbi;
 mod syscall;
 mod task;
 mod trap;
+mod timer;
 
 use core::arch::global_asm;
+
 
 global_asm!(include_str!("entry.asm"));
 global_asm!(include_str!("link_app.S"));
@@ -31,6 +33,8 @@ pub fn rust_main() -> ! {
     clear_bss();
     println!("[Kernel] Hello, world!");
     trap::init();
+    trap::enable_timer_interrupt();
+    timer::set_next_trigger();
     loader::load_apps();
     task::run_first_task();
     panic!("Unreachable in rust_main!");
