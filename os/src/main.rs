@@ -1,5 +1,6 @@
 #![no_std]
 #![no_main]
+#![feature(alloc_error_handler)]
 
 #[macro_use]
 mod console;
@@ -11,6 +12,10 @@ mod syscall;
 mod task;
 mod trap;
 mod timer;
+mod mm;
+mod sync;
+
+extern crate alloc;
 
 use core::arch::global_asm;
 
@@ -28,9 +33,11 @@ fn clear_bss() {
     (sbss_ptr..ebss_ptr).for_each(|a| unsafe { (a as *mut u8).write_volatile(0) });
 }
 
+
 #[no_mangle]
 pub fn rust_main() -> ! {
     clear_bss();
+    mm::init();
     println!("[Kernel] Hello, world!");
     trap::init();
     trap::enable_timer_interrupt();
@@ -39,3 +46,7 @@ pub fn rust_main() -> ! {
     task::run_first_task();
     panic!("Unreachable in rust_main!");
 }
+
+
+#[macro_use]
+extern crate bitflags;
