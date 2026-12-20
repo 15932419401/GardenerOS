@@ -1,14 +1,29 @@
-use crate::task::{
-    current_user_token,
-    current_trap_cx,
+mod context;
+
+use core::arch::{asm, global_asm};
+use riscv::register::{
+    mtvec::TrapMode,
+    scause::{self, Exception, Interrupt, Trap},
+    sie, stval, stvec,
 };
 
-
 use crate::config::{TRAP_CONTEXT, TRAMPOLINE};
+use crate::syscall::syscall;
+use crate::task::{
+    current_trap_cx, current_user_token, exit_current_and_run_next, suspend_current_and_run_next,
+};
+use crate::timer::set_next_trigger;
 
+global_asm!(include_str!("trap.S"));
+
+pub use context::TrapContext;
 
 pub fn init() {
     set_kernel_trap_entry();
+}
+
+pub fn enable_timer_interrupt() {
+    unsafe { sie::set_stimer(); }
 }
 
 fn set_kernel_trap_entry() {
@@ -51,7 +66,6 @@ pub fn trap_handler() -> ! {
             panic!("Unsupported trap {:?}, stval = {:#x}!", scause.cause(), stval);
         }
     }
-    # 返回cx修改为trap_return();
     trap_return();
 }
 

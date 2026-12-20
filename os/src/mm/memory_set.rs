@@ -1,3 +1,5 @@
+use bitflags::*;
+
 pub struct MapArea {
     vpn_range: VPNRange,
     data_frames: BTreeMap<VirtPageNum, FrameTracker>,
